@@ -2,6 +2,8 @@
 import { Colleagues, Forum, Resources } from './exchange'
 import type { Session } from './network'
 import { useState } from 'react'
+import { SectionLoad } from './section-load'
+const channels = ['值班简报', '同事消息', '内部论坛', '新闻资料']
 import { Radio, MapPinned, FileText } from 'lucide-react'
 import { volumes, type Volume } from './volumes'
 import { unlocked619, getCase } from './record'
@@ -31,8 +33,11 @@ export function Dispatch({
     hits = clues.filter((c) => c.step === focused && r.found.includes(c.code))
   return (
     <div className="intel6">
+      {tab !== 0 && (session || tab === 3) && (
+        <SectionLoad key={tab} label={channels[tab]} selector=".intel6" />
+      )}
       <div className="intel-tabs">
-        {['值班简报', '同事消息', '内部论坛', '新闻资料'].map((t, i) => (
+        {channels.map((t, i) => (
           <button key={t} aria-pressed={tab === i} onClick={() => choose(i)}>
             {i === 0 && <Radio size={17} />}
             {t}

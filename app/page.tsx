@@ -29,7 +29,8 @@ import { PersonnelFile } from './personnel'
 import { Dispatch } from './dispatch'
 import { Night } from './night'
 import { Prologue } from './prologue'
-import { useCallback } from 'react'
+import { useCallback, useLayoutEffect } from 'react'
+import { SectionLoad } from './section-load'
 import { Soundtrack, MusicSwitch, Receiver } from './radio'
 import { type Stage } from './atmosphere'
 import { Reader } from './attachments'
@@ -197,7 +198,7 @@ function Game() {
       document.removeEventListener('fullscreenchange', update)
     }
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = dialog.current
     if (!el) return
     if (panel >= 0) {
@@ -795,6 +796,12 @@ function Game() {
           </article>
         )}
       </dialog>
+      {stage === 'office' && view && (
+        <SectionLoad key={view} label={links[origin]?.[0] || '案件档案'} selector=".invest" />
+      )}
+      {stage === 'office' && [5, 6, 7, 8].includes(panel) && (
+        <SectionLoad key={panel} label={links[panel][0]} selector="dialog[data-object]" />
+      )}
     </main>
   )
 }

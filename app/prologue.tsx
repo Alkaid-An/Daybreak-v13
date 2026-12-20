@@ -102,7 +102,11 @@ export function Prologue({
   end,
   office = false,
   movie,
+  section,
+  meter,
 }: {
+  section?: string
+  meter?: { value: number }
   movie?: React.RefObject<HTMLVideoElement | null>
   office?: boolean
   end: () => void
@@ -128,7 +132,7 @@ export function Prologue({
       shapes = cuts.map(([d]) => new Path2D(d))
     // Use the actual login video and soundtrack buffers. Safari can defer
     // either stream until a gesture, so neither may block sign-in indefinitely.
-    const assets = office ? officeArt : loginArt
+    const assets = meter ? [] : office ? officeArt : loginArt
     let decoded = 0,
       audio = 0,
       video = 0
@@ -139,6 +143,7 @@ export function Prologue({
       )
     }
     function readiness() {
+      if (meter) return meter.value
       const images = decoded / assets.length
       if (office) return images
       const a = player.current,
@@ -153,7 +158,7 @@ export function Prologue({
       progress = 0,
       finish = 0
     function run(now: number) {
-      const t = office ? 3.82 + (now - start) / 540 : (now - start) / 1000
+      const t = office ? 3.82 + (now - start) / (meter ? 335 : 540) : (now - start) / 1000
       if (t >= (office ? 19 : 7.6)) {
         end()
         return
@@ -258,7 +263,7 @@ export function Prologue({
         ctx.fillStyle = '#26252a'
         ctx.font = 'bold 20px monospace'
         ctx.fillText(
-          office ? '正在载入夜班办公室' : 'D A Y B R E A K    /    0 5 0 2',
+          section ? '正在载入' + section : office ? '正在载入夜班办公室' : 'D A Y B R E A K    /    0 5 0 2',
           410,
           72,
         )
@@ -277,11 +282,11 @@ export function Prologue({
     }
     frame = requestAnimationFrame(run)
     return () => cancelAnimationFrame(frame)
-  }, [end, office, movie, player])
+  }, [end, office, movie, player, section, meter])
   return (
     <div className="prologue">
-      <MusicSwitch intro />
-      <canvas ref={ref} aria-label={office ? '正在载入办公室' : '破晓片头'} />
+      {!section && <MusicSwitch intro />}
+      <canvas ref={ref} aria-label={section ? '正在载入' + section : office ? '正在载入办公室' : '破晓片头'} />
     </div>
   )
 }
