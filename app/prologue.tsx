@@ -143,7 +143,7 @@ export function Prologue({
       if (office) return images
       const a = player.current,
         v = movie?.current
-      audio = Math.max(audio, a?.error ? 1 : bufferFraction(a, 12))
+      audio = Math.max(audio, Number(a?.dataset.songProgress || 0))
       video = Math.max(video, v?.error ? 1 : bufferFraction(v ?? null, 4))
       return images * 0.35 + audio * 0.35 + video * 0.3
     }

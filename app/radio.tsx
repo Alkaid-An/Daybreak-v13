@@ -1,5 +1,5 @@
 'use client'
-import { waitForBuffer, bufferedSeconds } from './warmup'
+import { loadSong } from './music-cache'
 import {
   useCallback,
   createContext,
@@ -39,6 +39,7 @@ type Controls = {
   player: React.RefObject<HTMLAudioElement | null>
   mode: Mode
   index: number
+  percent: number
   audible: boolean
   open: () => void
   toggle: () => void
@@ -70,7 +71,7 @@ export function Receiver() {
 }
 
 export function MusicSwitch({ intro = false }: { intro?: boolean }) {
-  const { toggle, audible, index, mode } = useContext(Radio)!
+  const { toggle, audible, index, mode, percent } = useContext(Radio)!
   const label =
     (audible ? '暂停' : '播放') + '背景音乐《' + tracks[index][1] + '》'
   return (
@@ -84,7 +85,13 @@ export function MusicSwitch({ intro = false }: { intro?: boolean }) {
       {audible ? <Volume2 size={19} /> : <VolumeX size={19} />}
       {intro && (
         <span>
-          {mode === 'blocked' ? '点击播放' : mode === 'error' ? '重试播放' : ''}
+          {mode === 'loading' && percent < 100
+            ? percent + '% '
+            : mode === 'blocked'
+              ? '点击播放'
+              : mode === 'error'
+                ? '重试播放'
+                : ''}
           《{tracks[index][1]}》
         </span>
       )}
@@ -108,53 +115,101 @@ export function Soundtrack({ children }: { children: ReactNode }) {
     [shown, show] = useState(false),
     [at, position] = useState(0)
   const [, title, artist, duration] = tracks[index]
+  const [percent, setPercent] = useState(0)
   const playing = mode === 'playing' || mode === 'loading'
   const audible = playing && level > 0
-  const stopBuffer = useRef<() => void>(() => {})
-  const rebuffering = useRef(false)
-  function cancelWait() {
-    stopBuffer.current()
-    rebuffering.current = false
+  const pending = useRef<AbortController | null>(null)
+  const activeUrl = useRef('')
+  const wanted = useRef(true)
+  const watching = useRef(false)
+  const seekTo = useRef(0)
+  function dispose(audio: HTMLAudioElement) {
+    run.current++
+    pending.current?.abort()
+    pending.current = null
+    audio.pause()
+    audio.removeAttribute('src')
+    if (activeUrl.current) URL.revokeObjectURL(activeUrl.current)
+    activeUrl.current = ''
   }
   function play() {
-    cancelWait()
+    if (watching.current) return
+    wanted.current = true
+    status('loading')
+    if (!activeUrl.current) {
+      if (!pending.current) prepare(current.current)
+      return
+    }
     const audio = player.current!
     const seq = ++run.current
-    status('loading')
     audio
       .play()
       .then(() => {
-        if (seq === run.current) {
-          first.current = false
-          status('playing')
-        }
+        if (seq !== run.current) return
+        first.current = false
+        status('playing')
       })
-      .catch((e) => {
-        if (seq !== run.current || e.name === 'AbortError') return
-        if (e.name === 'NotAllowedError') {
-          first.current = true
-          status('blocked')
-        } else {
-          first.current = false
-          status('error')
-        }
+      .catch((error) => {
+        if (seq !== run.current) return
+        first.current = error.name === 'NotAllowedError'
+        status(first.current ? 'blocked' : 'error')
+      })
+  }
+  function prepare(i: number) {
+    const audio = player.current!
+    dispose(audio)
+    current.current = i
+    choose(i)
+    position(0)
+    seekTo.current = 0
+    setPercent(0)
+    audio.dataset.songProgress = '0'
+    first.current = false
+    wanted.current = !watching.current
+    suspended.current = watching.current
+    status(wanted.current ? 'loading' : 'paused')
+    const job = new AbortController()
+    pending.current = job
+    let last = 0
+    loadSong(url(i), job.signal, (fraction) => {
+      if (job.signal.aborted) return
+      audio.dataset.songProgress = String(fraction)
+      const n = Math.floor(fraction * 100)
+      if (n !== last) {
+        last = n
+        setPercent(n)
+      }
+    })
+      .then((song) => {
+        if (job.signal.aborted) return
+        pending.current = null
+        activeUrl.current = URL.createObjectURL(song)
+        audio.dataset.songProgress = '1'
+        setPercent(100)
+        audio.src = activeUrl.current
+        if (wanted.current && !watching.current) play()
+      })
+      .catch(() => {
+        if (job.signal.aborted) return
+        pending.current = null
+        wanted.current = false
+        suspended.current = false
+        status('error')
       })
   }
   function pause() {
-    cancelWait()
+    wanted.current = false
     first.current = false
     run.current++
     player.current!.pause()
     status('paused')
   }
   const film = useCallback((active: boolean) => {
-    const audio = player.current
-    if (!audio) return
+    if (active === watching.current) return
+    watching.current = active
     if (active) {
-      if (!audio.paused || rebuffering.current) {
-        suspended.current = true
-        pause()
-      }
+      suspended.current = wanted.current
+      if (suspended.current) pause()
     } else if (suspended.current) {
       suspended.current = false
       play()
@@ -172,15 +227,14 @@ export function Soundtrack({ children }: { children: ReactNode }) {
       setLevel(lastVolume.current)
       if (playing) return
     }
-    if (mode === 'loading' && first.current && player.current?.paused) {
-      play()
-      return
-    }
     if (playing) {
       pause()
       return
     }
-    if (mode === 'error') player.current!.load()
+    if (mode === 'error') {
+      prepare(current.current)
+      return
+    }
     play()
   }
   function tune(i: number) {
@@ -189,21 +243,17 @@ export function Soundtrack({ children }: { children: ReactNode }) {
       toggle()
       return
     }
-    const audio = player.current!
-    current.current = next
-    choose(next)
-    position(0)
-    audio.src = url(next)
-    play()
+    prepare(next)
   }
   useEffect(() => {
     const audio = player.current!
     audio.volume = 0.38
-    audio.src = url(0)
-    // A user gesture takes precedence so play() retains iOS activation.
-    stopBuffer.current = waitForBuffer(audio, 12, 2200, play)
+    prepare(0)
     function unlock(e: Event) {
       if (
+        !activeUrl.current ||
+        !wanted.current ||
+        watching.current ||
         !first.current ||
         !audio.paused ||
         (e.target instanceof Element && e.target.closest('[data-music-switch]'))
@@ -220,9 +270,7 @@ export function Soundtrack({ children }: { children: ReactNode }) {
     actions.forEach((type) => window.addEventListener(type, unlock, true))
     return () => {
       actions.forEach((type) => window.removeEventListener(type, unlock, true))
-      cancelWait()
-      run.current++
-      audio.pause()
+      dispose(audio)
     }
   }, [])
   function open() {
@@ -232,7 +280,7 @@ export function Soundtrack({ children }: { children: ReactNode }) {
   }
   const label = {
     playing: '播放中',
-    loading: '载入中',
+    loading: percent < 100 ? '载入中 ' + percent + '%' : '载入中',
     paused: '已暂停',
     blocked: '点击播放',
     error: '加载失败 · 点击重试',
@@ -240,7 +288,7 @@ export function Soundtrack({ children }: { children: ReactNode }) {
   const fill = (n: number) => ({ '--pct': n + '%' }) as CSSProperties
   return (
     <Radio.Provider
-      value={{ player, mode, index, audible, open, toggle, film }}
+      value={{ player, mode, percent, index, audible, open, toggle, film }}
     >
       <audio
         ref={player}
@@ -252,42 +300,34 @@ export function Soundtrack({ children }: { children: ReactNode }) {
         onEnded={() => {
           if (!single) tune(current.current + 1)
         }}
-        onPlaying={() => {
-          first.current = false
-          status('playing')
+        onLoadedMetadata={(e) => {
+          if (seekTo.current) e.currentTarget.currentTime = seekTo.current
+          seekTo.current = 0
         }}
-        onWaiting={(e) => {
-          const el = e.currentTarget
-          if (el.paused || el.error || el.seeking) return
-          status('loading')
-          // After a real underrun, avoid repeatedly playing tiny fragments.
-          if (
-            !first.current &&
-            el.currentTime > 0.2 &&
-            el.duration - el.currentTime > 2 &&
-            bufferedSeconds(el) < 0.4 &&
-            !rebuffering.current
-          ) {
-            rebuffering.current = true
-            el.pause()
-            stopBuffer.current = waitForBuffer(el, 12, 5000, () => {
-              rebuffering.current = false
-              if (!el.error) play()
-            })
+        onPlaying={(e) => {
+          if (!e.currentTarget.paused && wanted.current) {
+            first.current = false
+            status('playing')
           }
         }}
         onPause={(e) => {
+          const el = e.currentTarget
           if (
-            e.currentTarget.paused &&
-            !e.currentTarget.ended &&
+            el.paused &&
+            !el.ended &&
+            !pending.current &&
+            el.currentSrc === activeUrl.current &&
             !first.current &&
-            !rebuffering.current
-          )
+            !el.error
+          ) {
+            wanted.current = false
             status('paused')
+          }
         }}
-        onError={() => {
-          cancelWait()
+        onError={(e) => {
+          if (!e.currentTarget.error || !activeUrl.current) return
           first.current = false
+          wanted.current = false
           status('error')
         }}
       />
@@ -350,7 +390,9 @@ export function Soundtrack({ children }: { children: ReactNode }) {
               style={fill((100 * at) / duration)}
               onChange={(e) => {
                 const t = +e.target.value
-                player.current!.currentTime = t
+                if (activeUrl.current && player.current!.readyState >= 1)
+                  player.current!.currentTime = t
+                else seekTo.current = t
                 position(t)
               }}
             />
