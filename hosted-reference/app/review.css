@@ -1,0 +1,51 @@
+.review-corner{position:fixed;right:max(8px,1.6vw);bottom:3vh;width:96px;height:140px;z-index:6;pointer-events:none}
+.library .review-corner{bottom:15vh}
+.invest .review-corner .pocket{position:relative;right:auto;bottom:auto;pointer-events:auto;transform:none}
+.review-corner b{position:absolute;right:8px;top:4px;color:#ffebcb;background:#8b2a22;border:1px solid #d0a779;border-radius:30px;min-width:26px;font:16px/24px Georgia;text-align:center;box-shadow:0 2px 3px #0008}
+.invest .keep-question{align-self:flex-start;color:#762620;font:16px var(--song);padding:9px 0;margin-top:7px;border-bottom:1px dashed #8c4139}
+.invest .keep-question:disabled{opacity:1;color:#385044}
+.invest dialog.review-book{position:fixed;inset:0;width:min(980px,94vw);height:min(665px,89dvh);max-height:92dvh;background:#36271d url(/desk.webp) center/cover;border:6px double #a78358;border-radius:7px;box-shadow:0 16px 70px #000b;color:#38291f;color-scheme:light;padding:0 12px 14px;font:16px/1.65 var(--song);overflow:hidden}
+.review-book header{position:static;pointer-events:auto;width:auto;display:flex;align-items:center;color:#f6e7c9;gap:14px;height:60px;padding:0 6px;text-shadow:0 1px 3px #000}
+.review-book header b{font:29px var(--pen);letter-spacing:4px}
+.review-book header span,.review-book small{font-size:14px}
+.review-book header button{margin-left:auto;flex-shrink:0;border-radius:50%}
+.review-pages{display:grid;grid-template-columns:41% 1fr;position:relative;height:calc(100% - 60px);box-shadow:0 3px 7px #000a;gap:8px}
+.review-pages>section,.review-detail{margin:0;padding:26px 32px 25px;background:linear-gradient(90deg,#d0b89b55,#f8eedcad 18%,#f8ecd3ab 88%,#86553322),#efe1c9 url(/file.webp) 22% 50%/310% 158%;min-height:0;min-width:0;border:1px solid #b39472;border-radius:3px}
+.review-pages>section{display:flex;flex-direction:column}
+.review-detail,.review-index{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#836f5477 transparent}
+.review-pages:after{content:'';position:absolute;left:calc(41% - 23px);top:7%;height:86%;width:46px;background:radial-gradient(ellipse 22px 4px,#927b62 25%,#f8eed8 48%,#67523c 74%,transparent 91%) center top/100% 16.66% repeat-y;filter:drop-shadow(0 3px 2px #30170088);pointer-events:none}
+.review-book nav,.review-actions,.review-book label{display:flex;align-items:center;gap:7px}
+.review-book nav button{flex:1;padding:7px 2px;border-bottom:1px solid #8c684488;font-weight:600;white-space:nowrap}
+.review-book nav button[aria-pressed=true]{color:#fff3df;background:#7a3027}
+.review-book label{padding:6px 8px;margin:12px 0;color:#614433;border:1px solid #98775380;background:#fff7e55e}
+.review-book input,.review-book textarea{min-width:0;width:100%;background:transparent;border:0;color:#392818;padding:1px 4px;font:16px/1.65 var(--song)}
+.review-book textarea{padding:10px;border:1px solid #a78a66;height:120px;margin-top:16px;resize:vertical}
+.review-book .review-index button,.review-book .review-options button{width:100%;text-align:left;justify-content:flex-start;border-bottom:1px dashed #88634066;line-height:1.55;padding:10px 6px;align-items:baseline}
+.review-index button span{color:#8f3624;font:bold 16px Georgia}
+.review-index svg{flex-shrink:0}
+.review-book .review-pages button:not(.red-btn):hover,.review-index [aria-pressed=true],.review-options [aria-pressed=true]{background:#9e472321;color:#702014}
+.review-book .review-detail h3{font-size:22px;line-height:1.6;margin:10px 0 15px}
+.review-book .review-detail p{font:16px/1.8 var(--song);margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-book .review-detail .review-key{color:#245440;background:#366c4c10;border-left:3px solid #415e43;padding:7px 12px}
+.review-detail small,.review-detail [role=status]{color:#86281d}
+.review-note{margin:20px 0 10px;border-block:1px dashed #855b3999;padding:5px 0}
+.review-book .review-note p{font:21px/1.5 var(--pen);color:#7b241e}
+.review-actions{justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.review-empty{margin-top:18%}
+@media(max-width:1100px),(max-height:650px){.review-corner{transform:scale(.68);transform-origin:right bottom;right:6px;bottom:14px}.library .review-corner{bottom:15vh}}
+@media(max-width:760px){
+ .review-pages{grid-template-columns:100%;grid-template-rows:39% 1fr;gap:4px}
+ .review-pages:after{display:none}
+ .review-pages>section,.review-detail{padding:10px 15px}
+ .review-book label{margin:6px 0;padding:3px}
+ .review-book header{gap:8px;height:48px}
+ .review-book header b{font-size:21px;letter-spacing:0}
+ .review-book header span{font-size:13px}
+ .review-pages{height:calc(100% - 48px)}
+ .review-book .review-detail h3{font-size:18px}
+ .review-empty{margin-top:0}
+ .invest:is(.guide,.test,.practice,.quiz,.casebook){padding-bottom:100px}
+ .invest .review-corner{transform:scale(.62);bottom:8px}
+ .invest.library .review-corner{bottom:15vh}
+}
+@media(max-height:480px){.review-book .review-pages{grid-template-rows:100%;grid-template-columns:42% 1fr}.review-pages>section,.review-detail{padding:8px 14px}.review-book nav button{font-size:14px}}

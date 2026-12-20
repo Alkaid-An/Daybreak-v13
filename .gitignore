@@ -1,0 +1,14 @@
+node_modules/
+data/
+.env*
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.pem
+*.key
+.DS_Store
+.vscode/
+.wrangler/
+*.zip

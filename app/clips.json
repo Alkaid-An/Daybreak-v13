@@ -1,0 +1,66 @@
+[
+  {
+    "title": "暗夜行动组 · 接收任务",
+    "file": "briefing.mp4",
+    "seconds": 28,
+    "summary": "预备队员接到“钉子”的支援请求，跟随行动组进入训练室。",
+    "audio": true,
+    "warning": "开场有火焰和快速闪光。"
+  },
+  {
+    "title": "毒品的别称与伪装",
+    "file": "disguises.mp4",
+    "seconds": 68,
+    "summary": "短剧借聚会饮料和街头饮品等情境，展示毒品可能以什么别称或外观出现。",
+    "audio": true,
+    "warning": "含高处危险动作，请勿模仿。"
+  },
+  {
+    "title": "《猎冰》片段 · 会上瘾吗？",
+    "file": "trap.mp4",
+    "seconds": 17,
+    "summary": "面对同伴关于成瘾的提问，一名角色用激烈的言辞警告他远离毒品。",
+    "audio": true,
+    "warning": "影视片段含暴力威胁和污名化台词，请勿模仿。"
+  },
+  {
+    "title": "为什么戒不掉？",
+    "file": "craving.mp4",
+    "seconds": 102,
+    "summary": "一段黑底字幕对话从戒治需要多久谈起，讲到旧环境与熟人如何勾起回忆。",
+    "audio": true,
+    "warning": "片中“没有人戒得掉”是角色的绝对化说法，不能据此判断康复前景。"
+  },
+  {
+    "title": "几维鸟与黄色小球",
+    "file": "kiwi.mp4",
+    "seconds": 109,
+    "summary": "几维鸟偶遇黄色小球，短暂飞起又落下，渐渐把全部精力花在寻找下一颗球上。",
+    "audio": true,
+    "warning": "动画结尾涉及死亡。"
+  },
+  {
+    "title": "紧急接应 · “钉子”暴露",
+    "file": "signal.mp4",
+    "seconds": 10,
+    "summary": "镜头扫过地图和线索板，画面接连出现威胁与求救信息，行动组接到紧急接应任务。",
+    "audio": true,
+    "warning": "含强光、警笛声、威胁文字及红色飞溅特效。"
+  },
+  {
+    "title": "一门两忠烈 · 张从顺与张子权",
+    "file": "legacy.mp4",
+    "seconds": 29,
+    "summary": "云南网的影像记录了张子权从儿时怀念父亲到走上缉毒岗位的经历。",
+    "audio": true,
+    "warning": "涉及亲人离世和追悼场景。"
+  },
+  {
+    "title": "缉毒一线 · 明与暗",
+    "file": "undercover.mp4",
+    "seconds": 79,
+    "summary": "两名缉毒警察分别讲述追捕时的危险和难以回家团聚的日常，片尾回顾牺牲的战友。",
+    "audio": true,
+    "warning": "含追捕、伤痕及悼念画面，片中统计为原视频资料。"
+  }
+]

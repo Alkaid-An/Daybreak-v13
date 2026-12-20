@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797251543111,
+      "tag": "0000_wide_wolf_cub",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797744120456,
+      "tag": "0001_futuristic_roland_deschain",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797744585269,
+      "tag": "0002_eminent_dakota_north",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797752585960,
+      "tag": "0003_uneven_maximus",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797760613268,
+      "tag": "0004_gigantic_patriot",
+      "breakpoints": true
+    }
+  ]
+}
