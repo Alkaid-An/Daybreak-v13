@@ -1,5 +1,6 @@
 'use client'
-import { MusicSwitch } from './radio'
+import { bufferFraction, loginArt, officeArt, warmImage } from './warmup'
+import { MusicSwitch, useMusicPlayer } from './radio'
 import { useEffect, useRef } from 'react'
 
 const unit = (x: number) => Math.max(0, Math.min(1, x))
@@ -100,10 +101,13 @@ const cuts = [
 export function Prologue({
   end,
   office = false,
+  movie,
 }: {
+  movie?: React.RefObject<HTMLVideoElement | null>
   office?: boolean
   end: () => void
 }) {
+  const player = useMusicPlayer()
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const el = ref.current!,
@@ -122,43 +126,28 @@ export function Prologue({
     gc.putImageData(noise, 0, 0)
     const paper = c.createPattern(grain, 'repeat')!,
       shapes = cuts.map(([d]) => new Path2D(d))
-    // The tracer follows loading milestones. Bound the wait when an asset is unavailable.
-    const assets = office
-      ? [
-          'office',
-          'binder',
-          'harbour',
-          'garden',
-          'study',
-          'shelf',
-          'file',
-          'book',
-          'manual',
-          'jacket',
-          'map',
-          'lens',
-          'memo',
-          'pencil',
-          'officers',
-          'cover',
-          'ktv',
-          'desk',
-          'factory',
-          'road',
-          'interview',
-        ]
-      : ['login', 'title', 'fire', 'dawn', 'memorial']
-    let loaded = 0
+    // Use the actual login video and soundtrack buffers. Safari can defer
+    // either stream until a gesture, so neither may block sign-in indefinitely.
+    const assets = office ? officeArt : loginArt
+    let decoded = 0,
+      audio = 0,
+      video = 0
     for (const name of assets) {
-      const image = new Image()
-      image.src = '/' + name + '.webp'
-      image
-        .decode()
-        .catch(() => {})
-        .then(() => {
-          loaded++
-        })
+      warmImage(name).then(
+        () => decoded++,
+        () => decoded++,
+      )
     }
+    function readiness() {
+      const images = decoded / assets.length
+      if (office) return images
+      const a = player.current,
+        v = movie?.current
+      audio = Math.max(audio, a?.error ? 1 : bufferFraction(a, 12))
+      video = Math.max(video, v?.error ? 1 : bufferFraction(v ?? null, 4))
+      return images * 0.35 + audio * 0.35 + video * 0.3
+    }
+    let last = performance.now()
     const start = performance.now()
     let frame = 0,
       progress = 0,
@@ -170,10 +159,16 @@ export function Prologue({
         return
       }
       if (t >= 4.12) {
-        progress = Math.min(
-          unit((t - 4.12) / 1.85),
-          t >= (office ? 18 : 7) ? 1 : loaded / assets.length,
-        )
+        const target = Math.min(unit((t - 4.12) / 1.85), readiness())
+        // Ease late completions over several frames instead of jumping.
+        progress =
+          t >= (office ? 18 : 7)
+            ? 1
+            : Math.max(
+                progress,
+                Math.min(target, progress + (now - last) / 240),
+              )
+        last = now
         if (progress === 1 && !finish) finish = t
         if (finish && t - finish > 0.51) {
           end()
@@ -282,7 +277,7 @@ export function Prologue({
     }
     frame = requestAnimationFrame(run)
     return () => cancelAnimationFrame(frame)
-  }, [end, office])
+  }, [end, office, movie, player])
   return (
     <div className="prologue">
       <MusicSwitch intro />

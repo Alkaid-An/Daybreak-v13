@@ -34,3 +34,9 @@ await Promise.all([
     logLevel: 'info',
   }),
 ])
+
+import { gzipSync } from 'node:zlib'
+import { readFileSync, writeFileSync } from 'node:fs'
+for (const file of ['build/client.js', 'build/client.css']) {
+  writeFileSync(file + '.gz', gzipSync(readFileSync(file), { level: 9 }))
+}

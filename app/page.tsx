@@ -237,6 +237,7 @@ function Game() {
     if (arr.length === 3) save({ best: Math.max(d.best, score(arr)) })
   }
 
+  const movie = useRef<HTMLVideoElement>(null)
   const [opening, boot] = useState(true),
     end = useCallback(() => boot(false), [])
   const [guest, practice] = useState(false)
@@ -311,7 +312,7 @@ function Game() {
     { clues, title } = volumes[d.active]
   return (
     <main className={stage}>
-      {opening && <Prologue end={end} />}
+      {opening && <Prologue end={end} movie={movie} />}
       {!opening && (!view || stage !== 'office') && (
         <header>
           {stage !== 'film' && (
@@ -388,8 +389,13 @@ function Game() {
           {tip}
         </div>
       )}
-      {stage === 'login' && !opening && (
-        <Login preview={preview} enter={enter} />
+      {stage === 'login' && (
+        <Login
+          preview={preview}
+          enter={enter}
+          movie={movie}
+          opening={opening}
+        />
       )}
       {stage === 'film' &&
         (arriving ? (

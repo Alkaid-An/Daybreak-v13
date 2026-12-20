@@ -1,6 +1,6 @@
 'use client'
 import { call, type Session } from './network'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import {
   UserRound,
   LockKeyhole,
@@ -13,6 +13,14 @@ import {
   ChevronsRight,
   ChevronRight,
 } from 'lucide-react'
+import { useMusicPlayer } from './radio'
+import {
+  bufferedSeconds,
+  waitForBuffer,
+  officeArt,
+  filmArt,
+  warmImage,
+} from './warmup'
 import { Atmosphere } from './atmosphere'
 
 export function Insignia() {
@@ -54,9 +62,13 @@ export function Insignia() {
 }
 
 export function Login({
+  opening,
+  movie,
   enter,
   preview,
 }: {
+  opening: boolean
+  movie: React.RefObject<HTMLVideoElement | null>
   preview: () => void
   enter: (session: Session) => void
 }) {
@@ -73,7 +85,7 @@ export function Login({
     [migrate, carry] = useState(false)
   const [playing, play] = useState(true),
     [loading, buffer] = useState(true)
-  const movie = useRef<HTMLVideoElement>(null)
+  const player = useMusicPlayer()
   useEffect(() => {
     try {
       if (
@@ -84,16 +96,56 @@ export function Login({
         old(localStorage.daybreakID)
     } catch {}
     const v = movie.current!
+    v.muted = true
+    const prepare = () => {
+      if (!v.hasAttribute('src')) v.src = '/pv.mp4'
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const cancel = player.current
+      ? waitForBuffer(player.current, 12, 1800, prepare)
+      : prepare()
+    return () => {
+      cancel?.()
+      // Release the 58-second video stream when leaving the login screen.
+      v.pause()
+      v.removeAttribute('src')
+      v.load()
+    }
+  }, [movie, player])
+  useEffect(() => {
+    if (opening) return
+    const v = movie.current!
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       v.pause()
       play(false)
       buffer(false)
-    } else
+    } else {
+      if (!v.hasAttribute('src')) v.src = '/pv.mp4'
       v.play().catch(() => {
         play(false)
         buffer(false)
       })
-  }, [])
+    }
+    // Preload the story stills after login appears, not alongside initial audio.
+    const timer = setTimeout(() => filmArt.forEach(warmImage), 1200)
+    // Only move the office request forward if both streams have headroom.
+    const prefetch = () => {
+      if (
+        bufferedSeconds(v) < 9 ||
+        !player.current ||
+        bufferedSeconds(player.current) < 20
+      )
+        return
+      v.removeEventListener('progress', prefetch)
+      officeArt.forEach(warmImage)
+    }
+    v.addEventListener('progress', prefetch)
+    prefetch()
+    return () => {
+      clearTimeout(timer)
+      v.removeEventListener('progress', prefetch)
+    }
+  }, [opening, movie, player])
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (busy) return
@@ -105,6 +157,7 @@ export function Login({
       warn('请确认模拟系统使用约定')
       return
     }
+    filmArt.forEach(warmImage)
     wait(true)
     warn('')
     try {
@@ -135,13 +188,11 @@ export function Login({
     }
   }
   return (
-    <div className="gate">
+    <div className="gate" inert={opening}>
       <div className="city pv-backdrop">
         <video
           ref={movie}
-          src="/pv.mp4"
           muted
-          autoPlay
           loop
           playsInline
           preload="auto"
@@ -157,176 +208,183 @@ export function Login({
           }}
         />
       </div>
-      <div className="gate-body">
-        <form
-          className={'access' + (signup ? ' enrolling' : '')}
-          onSubmit={submit}
-        >
-          <h1 className="calligraphy">
-            <img src="/title.webp" alt="破晓" />
-            <span>DAYBREAK</span>
-          </h1>
-          <div className="form-head">
-            <span>{signup ? '新警员登记' : '身份认证'}</span>
-            <i />
-            {signup ? 'ENROLLMENT' : 'ACCESS CONTROL'}
-          </div>
-          <label className="field">
-            <UserRound />
-            <input
-              required
-              aria-label="账号"
-              autoComplete="username"
-              maxLength={24}
-              spellCheck={false}
-              placeholder={
-                signup
-                  ? '账号 · 3–24 位字母、数字或下划线'
-                  : '请输入注册账号（非警员代号）'
-              }
-              value={login}
-              onChange={(e) => account(e.target.value)}
-            />
-          </label>
-          {signup && (
-            <label className="field">
-              <IdCard />
-              <input
-                required
-                aria-label="代号"
-                maxLength={14}
-                placeholder="警员代号 · 可在个人档案中修改"
-                value={alias}
-                onChange={(e) => name(e.target.value)}
-              />
-            </label>
-          )}
-          <div className="field">
-            <LockKeyhole />
-            <input
-              required
-              type={visible ? 'text' : 'password'}
-              autoComplete={signup ? 'new-password' : 'current-password'}
-              aria-label="密码"
-              maxLength={128}
-              minLength={8}
-              placeholder={signup ? '设置密码 · 至少 8 位' : '请输入密码'}
-              value={pass}
-              onChange={(e) => password(e.target.value)}
-            />
-            <button
-              type="button"
-              aria-label={visible ? '隐藏密码' : '显示密码'}
-              onClick={() => reveal(!visible)}
+      {!opening && (
+        <>
+          <div className="gate-body">
+            <form
+              className={'access' + (signup ? ' enrolling' : '')}
+              onSubmit={submit}
             >
-              {visible ? <EyeOff /> : <Eye />}
-            </button>
-          </div>
-          {signup && (
-            <>
+              <h1 className="calligraphy">
+                <img src="/title.webp" alt="破晓" />
+                <span>DAYBREAK</span>
+              </h1>
+              <div className="form-head">
+                <span>{signup ? '新警员登记' : '身份认证'}</span>
+                <i />
+                {signup ? 'ENROLLMENT' : 'ACCESS CONTROL'}
+              </div>
               <label className="field">
+                <UserRound />
+                <input
+                  required
+                  aria-label="账号"
+                  autoComplete="username"
+                  maxLength={24}
+                  spellCheck={false}
+                  placeholder={
+                    signup
+                      ? '账号 · 3–24 位字母、数字或下划线'
+                      : '请输入注册账号（非警员代号）'
+                  }
+                  value={login}
+                  onChange={(e) => account(e.target.value)}
+                />
+              </label>
+              {signup && (
+                <label className="field">
+                  <IdCard />
+                  <input
+                    required
+                    aria-label="代号"
+                    maxLength={14}
+                    placeholder="警员代号 · 可在个人档案中修改"
+                    value={alias}
+                    onChange={(e) => name(e.target.value)}
+                  />
+                </label>
+              )}
+              <div className="field">
                 <LockKeyhole />
                 <input
                   required
                   type={visible ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  aria-label="确认密码"
-                  placeholder="再次输入密码"
-                  value={repeat}
+                  autoComplete={signup ? 'new-password' : 'current-password'}
+                  aria-label="密码"
                   maxLength={128}
-                  onChange={(e) => confirm(e.target.value)}
+                  minLength={8}
+                  placeholder={signup ? '设置密码 · 至少 8 位' : '请输入密码'}
+                  value={pass}
+                  onChange={(e) => password(e.target.value)}
                 />
-              </label>
-              {legacy && (
-                <label className="agreement">
-                  <input
-                    type="checkbox"
-                    checked={migrate}
-                    onChange={(e) => carry(e.target.checked)}
-                  />
-                  将本机旧档案和身份号码绑定至此账号
-                </label>
+                <button
+                  type="button"
+                  aria-label={visible ? '隐藏密码' : '显示密码'}
+                  onClick={() => reveal(!visible)}
+                >
+                  {visible ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+              {signup && (
+                <>
+                  <label className="field">
+                    <LockKeyhole />
+                    <input
+                      required
+                      type={visible ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      aria-label="确认密码"
+                      placeholder="再次输入密码"
+                      value={repeat}
+                      maxLength={128}
+                      onChange={(e) => confirm(e.target.value)}
+                    />
+                  </label>
+                  {legacy && (
+                    <label className="agreement">
+                      <input
+                        type="checkbox"
+                        checked={migrate}
+                        onChange={(e) => carry(e.target.checked)}
+                      />
+                      将本机旧档案和身份号码绑定至此账号
+                    </label>
+                  )}
+                  <label className="agreement">
+                    <input
+                      type="checkbox"
+                      checked={agreed}
+                      onChange={(e) => consent(e.target.checked)}
+                    />
+                    我确认仅用于禁毒教育模拟，不发布真实个人信息
+                  </label>
+                </>
               )}
-              <label className="agreement">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => consent(e.target.checked)}
+              {error && (
+                <div role="alert">
+                  {error}
+                  {/重新打开站点/.test(error) && (
+                    <a href="/" target="_top">
+                      　重新验证
+                    </a>
+                  )}
+                </div>
+              )}
+              <button className="sign" disabled={busy} type="submit">
+                {busy ? '权限认证中' : signup ? '注册并登录' : '登录系统'}
+              </button>
+              {busy && (
+                <div
+                  className="tracer"
+                  role="progressbar"
+                  aria-label="正在认证并读取档案"
                 />
-                我确认仅用于禁毒教育模拟，不发布真实个人信息
-              </label>
-            </>
-          )}
-          {error && (
-            <div role="alert">
-              {error}
-              {/重新打开站点/.test(error) && (
-                <a href="/" target="_top">
-                  　重新验证
-                </a>
               )}
-            </div>
-          )}
-          <button className="sign" disabled={busy} type="submit">
-            {busy ? '权限认证中' : signup ? '注册并登录' : '登录系统'}
-          </button>
-          {busy && (
-            <div
-              className="tracer"
-              role="progressbar"
-              aria-label="正在认证并读取档案"
-            />
-          )}
-          <div className="enroll-switch">
+              <div className="enroll-switch">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    mode(!signup)
+                    warn('')
+                    password('')
+                    confirm('')
+                    consent(false)
+                    reveal(false)
+                  }}
+                >
+                  {signup ? '已有账号，返回登录' : '新用户注册'}
+                </button>
+                <button type="button" disabled={busy} onClick={preview}>
+                  快速试玩 · 不存档
+                </button>
+              </div>
+            </form>
+          </div>
+          <div className="gate-foot">
             <button
-              type="button"
-              disabled={busy}
+              className="video-switch"
               onClick={() => {
-                mode(!signup)
-                warn('')
-                password('')
-                confirm('')
-                consent(false)
-                reveal(false)
+                const v = movie.current!
+                if (v.paused || v.error) {
+                  if (!v.hasAttribute('src') || v.error) v.src = '/pv.mp4'
+                  v.play().catch(() => warn('视频暂不可用，已显示静态背景'))
+                } else {
+                  v.pause()
+                  play(false)
+                  buffer(false)
+                }
               }}
             >
-              {signup ? '已有账号，返回登录' : '新用户注册'}
+              {playing ? <Pause size={15} /> : <Play size={15} />}
+              {loading ? '载入影像' : playing ? '暂停背景' : '播放背景'}
+              {loading && <i className="tracer" />}
             </button>
-            <button type="button" disabled={busy} onClick={preview}>
-              快速试玩 · 不存档
-            </button>
+            <div>
+              <ShieldCheck size={15} />
+              本系统仅供禁毒教育模拟使用
+            </div>
           </div>
-        </form>
-      </div>
-      <div className="gate-foot">
-        <button
-          className="video-switch"
-          onClick={() => {
-            const v = movie.current!
-            if (v.paused) {
-              v.play().catch(() => warn('视频暂不可用，已显示静态背景'))
-            } else {
-              v.pause()
-              play(false)
-              buffer(false)
-            }
-          }}
-        >
-          {playing ? <Pause size={15} /> : <Play size={15} />}
-          {loading ? '载入影像' : playing ? '暂停背景' : '播放背景'}
-          {loading && <i className="tracer" />}
-        </button>
-        <div>
-          <ShieldCheck size={15} />
-          本系统仅供禁毒教育模拟使用
-        </div>
-      </div>
+        </>
+      )}
     </div>
   )
 }
 
 export function Film({ finish }: { finish: () => void }) {
   useEffect(() => {
+    officeArt.forEach(warmImage)
+    document.fonts.load('18px ShouIntro', '案件档案').catch(() => {})
     const timer = setTimeout(finish, 18000)
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') finish()

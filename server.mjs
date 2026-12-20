@@ -43,15 +43,38 @@ function staticFiles() {
 }
 
 function serve(req, res, path) {
-  const { size } = statSync(path)
+  const textBundle = /client\.(js|css)$/.test(path)
+  const compressed =
+    textBundle &&
+    !req.headers.range &&
+    /(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '') &&
+    statSync(path + '.gz', { throwIfNoEntry: false })?.isFile()
+  const source = compressed ? path + '.gz' : path
+  const { size, mtimeMs } = statSync(source)
+  const tag = '"' + size.toString(16) + '-' + mtimeMs.toString(16) + '"'
+  const modified = new Date(mtimeMs).toUTCString()
   const headers = {
     'Content-Type': types[extname(path)],
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'no-cache',
+    ETag: tag,
+    'Last-Modified': modified,
+    'Cache-Control': /\.(webp|png|woff2|mp3|mp4|svg|jpe?g)$/i.test(path)
+      ? 'public, max-age=86400'
+      : 'no-cache',
+    ...(textBundle ? { Vary: 'Accept-Encoding' } : {}),
+    ...(compressed ? { 'Content-Encoding': 'gzip' } : {}),
+  }
+  if (req.headers['if-none-match'] === tag) {
+    res.writeHead(304, headers)
+    return res.end()
   }
   let start = 0,
     end = size - 1
-  const range = req.headers.range
+  const match = req.headers['if-range']
+  const range =
+    !match || match === tag || match === modified
+      ? req.headers.range
+      : undefined
   if (range) {
     const m = /^bytes=(\d*)-(\d*)$/.exec(range)
     if (m?.[1]) {
@@ -70,7 +93,7 @@ function serve(req, res, path) {
     'Content-Length': end - start + 1,
   })
   if (req.method === 'HEAD' || !size) return res.end()
-  const stream = createReadStream(path, { start, end })
+  const stream = createReadStream(source, { start, end })
   res.on('close', () => stream.destroy())
   stream.on('error', () => res.destroy())
   stream.pipe(res)

@@ -1,4 +1,5 @@
 'use client'
+import { waitForBuffer, bufferedSeconds } from './warmup'
 import {
   useCallback,
   createContext,
@@ -35,6 +36,7 @@ const clock = (value: number) =>
   Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0')
 type Mode = 'loading' | 'playing' | 'paused' | 'blocked' | 'error'
 type Controls = {
+  player: React.RefObject<HTMLAudioElement | null>
   mode: Mode
   index: number
   audible: boolean
@@ -43,6 +45,10 @@ type Controls = {
   film: (active: boolean) => void
 }
 const Radio = createContext<Controls | null>(null)
+
+export function useMusicPlayer() {
+  return useContext(Radio)!.player
+}
 
 export function Receiver() {
   const { open, audible, index } = useContext(Radio)!
@@ -104,7 +110,14 @@ export function Soundtrack({ children }: { children: ReactNode }) {
   const [, title, artist, duration] = tracks[index]
   const playing = mode === 'playing' || mode === 'loading'
   const audible = playing && level > 0
+  const stopBuffer = useRef<() => void>(() => {})
+  const rebuffering = useRef(false)
+  function cancelWait() {
+    stopBuffer.current()
+    rebuffering.current = false
+  }
   function play() {
+    cancelWait()
     const audio = player.current!
     const seq = ++run.current
     status('loading')
@@ -128,6 +141,7 @@ export function Soundtrack({ children }: { children: ReactNode }) {
       })
   }
   function pause() {
+    cancelWait()
     first.current = false
     run.current++
     player.current!.pause()
@@ -137,7 +151,7 @@ export function Soundtrack({ children }: { children: ReactNode }) {
     const audio = player.current
     if (!audio) return
     if (active) {
-      if (!audio.paused) {
+      if (!audio.paused || rebuffering.current) {
         suspended.current = true
         pause()
       }
@@ -157,6 +171,10 @@ export function Soundtrack({ children }: { children: ReactNode }) {
     if (level === 0) {
       setLevel(lastVolume.current)
       if (playing) return
+    }
+    if (mode === 'loading' && first.current && player.current?.paused) {
+      play()
+      return
     }
     if (playing) {
       pause()
@@ -182,10 +200,12 @@ export function Soundtrack({ children }: { children: ReactNode }) {
     const audio = player.current!
     audio.volume = 0.38
     audio.src = url(0)
-    play()
+    // A user gesture takes precedence so play() retains iOS activation.
+    stopBuffer.current = waitForBuffer(audio, 12, 2200, play)
     function unlock(e: Event) {
       if (
         !first.current ||
+        !audio.paused ||
         (e.target instanceof Element && e.target.closest('[data-music-switch]'))
       )
         return
@@ -200,6 +220,7 @@ export function Soundtrack({ children }: { children: ReactNode }) {
     actions.forEach((type) => window.addEventListener(type, unlock, true))
     return () => {
       actions.forEach((type) => window.removeEventListener(type, unlock, true))
+      cancelWait()
       run.current++
       audio.pause()
     }
@@ -218,7 +239,9 @@ export function Soundtrack({ children }: { children: ReactNode }) {
   }[mode]
   const fill = (n: number) => ({ '--pct': n + '%' }) as CSSProperties
   return (
-    <Radio.Provider value={{ mode, index, audible, open, toggle, film }}>
+    <Radio.Provider
+      value={{ player, mode, index, audible, open, toggle, film }}
+    >
       <audio
         ref={player}
         loop={single}
@@ -234,17 +257,36 @@ export function Soundtrack({ children }: { children: ReactNode }) {
           status('playing')
         }}
         onWaiting={(e) => {
-          if (!e.currentTarget.paused) status('loading')
+          const el = e.currentTarget
+          if (el.paused || el.error || el.seeking) return
+          status('loading')
+          // After a real underrun, avoid repeatedly playing tiny fragments.
+          if (
+            !first.current &&
+            el.currentTime > 0.2 &&
+            el.duration - el.currentTime > 2 &&
+            bufferedSeconds(el) < 0.4 &&
+            !rebuffering.current
+          ) {
+            rebuffering.current = true
+            el.pause()
+            stopBuffer.current = waitForBuffer(el, 12, 5000, () => {
+              rebuffering.current = false
+              if (!el.error) play()
+            })
+          }
         }}
         onPause={(e) => {
           if (
             e.currentTarget.paused &&
             !e.currentTarget.ended &&
-            !first.current
+            !first.current &&
+            !rebuffering.current
           )
             status('paused')
         }}
         onError={() => {
+          cancelWait()
           first.current = false
           status('error')
         }}
