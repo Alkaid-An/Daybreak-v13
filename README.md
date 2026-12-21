@@ -1,34 +1,107 @@
-# 破晓 DAYBREAK · 禁毒教育模拟系统
+# DAYBREAK · Interactive Drug Prevention Simulation System
 
-这是独立运行版，包含双案调查、线索笔记与线索板、禁毒训练、论坛、同事私信、新闻资料、收音机和英烈纪念。所有身份及案件情境仅用于教学模拟。请使用虚构代号，不要上传真实证件、个人信息或真实案卷。
+DAYBREAK is a standalone web application featuring two interactive criminal investigations, investigation notebooks and evidence boards, drug prevention training, discussion forums, private messaging, news and educational resources, a radio player, and a memorial dedicated to fallen officers.
 
-## 在 Windows 上试玩
+All identities and case scenarios are intended solely for educational simulation. Please use fictional aliases and do not upload real identity documents, personal information, or actual criminal case records.
 
-1. 安装 [Node.js 24](https://nodejs.org/)，把整个压缩包解压到一个有写入权限的目录。
-2. 双击 `start-windows.cmd`，或在 VS Code 打开含 package.json 的文件夹，在终端执行 `node server.mjs`。包中已附带 build 目录，首次运行无需安装依赖。
-3. 在浏览器打开 [http://127.0.0.1:3000/](http://127.0.0.1:3000/)，保留终端窗口。结束时按 Ctrl+C。请通过该地址使用，双击 index.html 或仅用 Live Server 无法运行登录接口。
-4. 首次使用选“新用户注册”。账号为 3 至 24 位英文字母、数字或下划线，密码 8 至 128 位，代号最多 14 字。试玩可预览寄语，不会发布。独立版使用自己的数据库，与原私有站点互相独立，未导出任何用户资料。
+## 1. Running the Application on Windows
 
-## 两个账号演示
+1. Install [Node.js 24](https://nodejs.org/) and extract the entire ZIP package into a directory with write permissions.
+2. Double-click `start-windows.cmd`, or open the folder containing `package.json` in Visual Studio Code and execute the following command in the terminal:
 
-- 用普通窗口注册 A，用隐私窗口注册 B。两人连接同一个服务地址，避免各自在不同电脑独立启动两份数据库。
-- 在个人档案获取身份号码，在前线情报添加同事。对方同意后互发消息。线索笔记和线索板按案件单独授权。聊天、论坛可附单个 1 MiB 以内的 JPG、PNG、WebP、PDF 或 UTF-8 TXT。
-- A 发帖，B 回复并收藏，在“线索笔记 → 同事启发”查看。A 可编辑或删除自己的内容。
-- 白花 → 英烈纪念 → 敬献白菊。首次献花后云层散开，献花状态随档案保存。再次献花可以重看花瓣散开。每座碑代表一位无名英雄。
-- “留下寄语”可选三条预设或自写单行短句，最多 48 字。微光文字从左向右出现，停留后渐隐。B 打开或刷新寄语簿即可阅读，A 可在自己的寄语里修改或删除。寄语对本站登录者可见，不是私信。
-- “前线情报 → 新闻资料 → 学习视频”有 8 段影像，点选后手动播放。播放时收音机会暂时让出声音。第 14、29 页片段去除了加载或平台推荐部分，另有三段纯音频未列入视频。部分视频有强闪光或受伤画面，请留意播放前的提示。
+   ```sh
+   node server.mjs
+   ```
 
-## 限时挑战与错题本
+   The standalone package includes a prebuilt `build/` directory, allowing the application to run without installing dependencies on the first launch.
 
-打开办公室的禁毒知识书架，选择第三卷考核模式。每轮在 70 道单选题里随机抽 20 道，同一轮不会重复。交卷时按正确数计分，答错和漏答的题进入错题本，重复答错保留批注并增加次数。考核计时期间可以手动收录题目，交卷后可查阅解析。切回书架再进入同一轮，会在同一个浏览器标签页恢复题目、作答和截止时间。请勿依赖跨设备续考。
+3. Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) in a web browser. Keep the terminal window open while using the application. Press `Ctrl+C` to stop the server.
 
-右下角的错题本支持搜索、从全部题库添加、修改个人批注、移除及重答。答对后该条记录和批注一起移除，不会改动题库原题。登录后错题本随档案保存，快速试玩退出后清空。题库位于 app/question-bank.ts，题号用于关联历史存档。新增题目时请在相应数据版本后追加并同步校验与测试。
+   Please access the application through this address. Opening `index.html` directly or using Live Server alone will not enable the authentication API.
 
-警员须知有 9 章共 35 节。新增章节为“我国禁毒现状”和“成瘾原理”，节末附延伸阅读。
+4. Select **Register New User** when accessing the application for the first time.
 
-## 修改、构建与测试
+   - Username: 3–24 English letters, numbers, or underscores.
+   - Password: 8–128 characters.
+   - Alias: Maximum 14 characters.
 
-在项目根目录执行下列命令。首次安装需要联网。改动 TS、TSX 或 CSS 后要重新 build 并重启，若提交 build 也请一同更新。
+   Guest mode allows users to preview memorial tributes without publishing them.
+
+   The standalone version uses its own independent database. It is separate from the original private website, and no existing user information has been exported.
+
+## 2. Demonstrating Multi-User Functionality
+
+- Register Account A in a normal browser window and Account B in a private or incognito window. Both users must connect to the same server address. Avoid launching two independent server instances on different computers, as they would use separate databases.
+
+- Obtain each user's public identification number from the personnel profile and add the other user as a colleague through the Frontline Intelligence interface. Once the request is accepted, both users can exchange private messages.
+
+- Access permissions for investigation notebooks and evidence boards can be granted independently for each case.
+
+- Private messages and forum posts support a single attachment of up to 1 MiB in JPG, PNG, WebP, PDF, or UTF-8 TXT format.
+
+- Account A can publish a forum post, while Account B can reply to it and save it. Saved posts can be accessed through **Investigation Notebook → Colleagues' Insights**. Account A can edit or delete its own content.
+
+- Select the white flower to enter the **Memorial** and offer a white chrysanthemum. After the first offering, the clouds disperse, and the offering status is saved in the user's profile. Subsequent offerings replay the falling-petal animation. Each memorial stone represents an unnamed hero.
+
+- The **Leave a Tribute** function provides three predefined messages and an option to write a custom single-line message of up to 48 characters. The illuminated text gradually appears from left to right, remains visible briefly, and then fades out.
+
+- Account B can open or refresh the tribute book to read the message. Account A can edit or delete its own tributes. Memorial tributes are visible to authenticated users and are not private messages.
+
+- **Frontline Intelligence → News Resources → Educational Videos** contains eight video clips. Select a clip and start playback manually. The radio audio temporarily pauses during video playback.
+
+- Loading sequences and platform recommendation content were removed from the clips associated with pages 14 and 29 of the source materials. Three additional audio-only extracts are not included in the video library.
+
+- Some videos contain intense flashing effects or injury-related imagery. Please read the content notices before playback.
+
+## 3. Timed Challenges and Error Review Book
+
+Open the drug prevention bookshelf in the office and select the assessment mode in Volume III.
+
+Each assessment randomly selects 20 multiple-choice questions from a question bank of 70 questions. No duplicate questions appear within the same assessment.
+
+The following assessment and review mechanisms are implemented:
+
+- Scores are calculated according to the number of correct answers.
+- Incorrect and unanswered questions are automatically added to the Error Review Book.
+- Repeated incorrect answers increase the error count while preserving existing personal annotations.
+- Users can manually save questions to the Error Review Book during an assessment.
+- Answer explanations become available after submission.
+- Returning to the bookshelf and reopening the same assessment restores the questions, answers, and deadline within the same browser tab.
+
+Cross-device assessment recovery is not supported and should not be relied upon.
+
+The Error Review Book, accessible from the bottom-right corner of the interface, supports:
+
+- Searching saved questions.
+- Manually adding questions from the complete question bank.
+- Creating and modifying personal annotations.
+- Removing saved questions.
+- Retrying incorrectly answered questions.
+
+Once a question is answered correctly during a retry, its review entry and associated personal annotation are removed. This operation does not modify the original question in the question bank.
+
+For authenticated users, the Error Review Book is saved as part of the user's persistent profile. Progress made in guest mode is cleared when the guest session ends.
+
+The question bank is located in:
+
+```text
+app/question-bank.ts
+```
+
+Question identifiers are used to associate questions with existing saved records. When adding new questions, append them after the corresponding data version and update the relevant validation logic and tests accordingly.
+
+The Officer's Learning Guide contains nine chapters and 35 sections, including two additional chapters:
+
+- The Current State of Drug Prevention in China.
+- The Principles of Addiction.
+
+Further reading resources are provided at the end of relevant sections.
+
+## 4. Development, Build and Testing
+
+Execute the following commands in the project root directory.
+
+An internet connection is required when installing dependencies for the first time.
 
 ```sh
 npm ci
@@ -38,41 +111,319 @@ npm test
 npm start
 ```
 
-- `client.tsx` 和 `app/` 是 React + TypeScript 页面、样式、案情、训练数据及音画逻辑。纪念区在 `memorial.tsx` 与 `memorial.css`，视频在 `exchange.tsx`、`clips.json`、`public/films/`。
-- `app/network.ts` 访问同源 POST /api/save。`lib/hq.ts` 处理登录、会话、权限、论坛、同事、寄语及档案。`server.mjs` 提供网站、接口与音视频分段读取，`storage.mjs` 管理 SQLite、数据库升级与附件。每次启动依次应用未执行的 `drizzle/*.sql`，请保留它们。
-- `tests/smoke.test.mjs` 在临时目录启动服务并注册两个测试账号，检查越权、修改删除、读写私信、收藏、附件、进程内重开数据库和八段视频的分段请求。测试结束清理临时数据，不会操作你的数据库。
-- `hosted-reference/` 保留私有站点原始应用代码、云端路由、数据库定义及迁移快照，便于比对。两版共用 public 素材与 SQL 文件。该目录不参与独立版构建，无需额外部署它。没有附带云端平台凭据或基础设施。
-- `licenses/`、`public/*-LICENSE.txt` 和 `build/client.js.LEGAL.txt` 保留依赖和字体的许可信息。背景音乐、剧情、视频及图片的公开传播授权请在发布前另行核对。
+After modifying TypeScript, TSX, or CSS files, rebuild the application and restart the server. If a prebuilt `build/` directory is distributed, ensure that it is updated to match the latest source code.
 
-## 从 GitHub 部署一个可多人访问的网站
+### 4.1 Technology Stack
 
-GitHub 可以保存源码。GitHub Pages 只托管静态文件，本站还需要运行 Node.js 和持久化数据。下面是单实例课堂展示方案，仓库可保持私有，访问者使用部署后的网站地址。
+| Component | Technology |
+|---|---|
+| Front-end framework | React |
+| Programming languages | TypeScript, JavaScript |
+| Interface styling | CSS |
+| Build tool | esbuild |
+| Back-end runtime | Node.js 24 |
+| Database | SQLite |
+| Client–server communication | HTTP and JSON |
+| Deployment platform | Render |
 
-### 推荐使用 Render Blueprint
+### 4.2 Source Code Structure
 
-- 解压后先在本地执行 npm test。用 GitHub Desktop 将项目作为**私有**仓库发布。仓库首页应该直接看见 render.yaml、package.json、app 和 public。不要只上传 ZIP，也不要提交真实存档。
-- 在 [Render 控制台](https://dashboard.render.com/) 选择 New → Blueprint，连接该仓库，指定分支并读取根目录的 render.yaml。选择服务区域时优先考虑实际演示者的位置。配置包含一个 0.5 CPU / 512 MB 的付费 Web Service 和 1 GB 持久化磁盘，会产生费用。核对预览中的费用、磁盘位置及服务名，确认后再创建。不要再另外创建第二份 Web Service。
-- 网站将使用 Node 24，构建时安装依赖、检查类型、构建代码和测试。启动后打开平台生成的 HTTPS 网址。/healthz 应返回 ok。网页访问者需要注册破晓账号，无需注册 GitHub 账号。源码仓库私有不会限制新网站的外部访问。独立站不会继承原站账号。
-- 本配置关闭了普通代码推送的自动部署。更新时可在服务控制台手动部署最新提交。修改 Blueprint 本身时也要留意平台的同步提示及费用。正式分享前，请做下面的第 4、5 步。
-- [Blueprint 设置文档](https://render.com/docs/infrastructure-as-code) · [配置字段](https://render.com/docs/blueprint-spec)
+| File or directory | Responsibility |
+|---|---|
+| `client.tsx` | Main React client entry point |
+| `app/` | React and TypeScript pages, styles, case scenarios, training data, and audiovisual interaction logic |
+| `app/memorial.tsx` | Memorial interface and interaction logic |
+| `app/memorial.css` | Memorial interface styling |
+| `app/exchange.tsx` | Frontline intelligence and multimedia interface |
+| `app/clips.json` | Educational video metadata |
+| `public/films/` | Educational video resources |
+| `app/question-bank.ts` | Assessment question bank |
+| `app/network.ts` | Client-side API communication |
+| `lib/hq.ts` | Authentication, sessions, permissions, forums, colleague relationships, tributes, and user records |
+| `server.mjs` | HTTP server, application API, static resources, and media byte-range requests |
+| `storage.mjs` | SQLite storage, database migrations, and attachment management |
+| `drizzle/*.sql` | Database schema migrations |
+| `tests/smoke.test.mjs` | Automated application and integration tests |
+| `hosted-reference/` | Reference implementation and database snapshots from the original hosted application |
+| `licenses/` | Third-party software licence notices |
+| `public/*-LICENSE.txt` | Font and resource licence notices |
+| `build/client.js.LEGAL.txt` | Licence notices associated with the generated client bundle |
 
-### 备选方式与上线检查
+### 4.3 Client–Server Communication
 
-1. 新建 GitHub 仓库，上传解压后的项目内容，使 package.json、Dockerfile 位于仓库根目录。不要提交 data、环境变量或密钥。建议使用 Git 客户端提交整个目录并核对 .gitignore。
-2. 在支持 Node 和持久化磁盘的托管平台创建 Web Service，连接仓库。例如 Render 选择 Node 运行时，设 `NODE_VERSION=24`、`HOST=0.0.0.0`、`DATA_DIR=/var/data`，端口读取平台提供的 PORT。构建命令用 `npm ci --include=dev && npm run build`，启动命令用 `node server.mjs`，健康检查路径为 `/healthz`。
-3. **首次上线前**给同一实例挂载可写持久化磁盘到 /var/data。Render 的持久磁盘需要付费服务。没有持久盘时，重新部署或替换实例可能丢失账号、存档、附件和寄语。若选 Docker 部署，默认目录为 /data，请确保数据卷对容器 node 用户可写。
-4. 在 HTTPS 地址上注册两个临时账号，按上面的流程测试，重启后重新登录检查存档。只保留一个实例。停服备份时复制完整 DATA_DIR，包括 SQLite 文件和 attachments 目录。不要把数据放在 public 内。
-5. 面向陌生人开放前请先完成素材授权核对、隐私告知、内容审核和举报处置、备份恢复、上传配额及防滥用配置。当前版本适合课程演示和小范围测试。登录有频率限制，代理后的请求可能共用一个限额。学校机房多人同时登录前宜预演。若要水平扩容，需迁移至共享数据库和对象存储。
+The client communicates with the same-origin API through `app/network.ts`, using:
 
-[GitHub Pages 说明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Web Services](https://render.com/docs/web-services) · [持久磁盘](https://render.com/docs/disks)
+```http
+POST /api/save
+```
 
-## 适合课堂展示的 CRUD
+The application service in `lib/hq.ts` handles:
 
-| 对象 | 创建 | 读取 | 更新 | 删除 |
-| --- | --- | --- | --- | --- |
-| 错题本 | 手动加入或交卷归入 | 搜索和查看题解 | 写批注、累计错次 | 手动移除或重答正确后移出 |
-| 纪念寄语 | leaveTribute | tributes，支持只看自己及分页 | editTribute | removeTribute |
-| 论坛 | publish、reply | forum、topic | edit | 删除自己的帖子或回复 |
-| 个人线索笔记 | 新建个人笔记 | 在案卷内查阅 | 编辑记录 | 删除自写内容 |
+- User registration and authentication.
+- Session management.
+- Access control and authorisation.
+- Forum operations.
+- Colleague relationships and private messaging.
+- Memorial tributes.
+- User profile and progress management.
 
-寄语和帖子由服务器按作者身份校验。笔记随个人档案整体保存，使用版本号防止旧页面覆盖新进度。课堂演示时可让另一账号读取同一条寄语，说明不同用户的写入权限。
+The HTTP server in `server.mjs` serves the website, processes API requests, and supports partial content delivery for audio and video resources.
+
+The storage module in `storage.mjs` manages the SQLite database, database schema upgrades, and attachment storage.
+
+### 4.4 Database Setup and Initial Data
+
+Whenever the application starts, it applies all previously unapplied SQL migrations in:
+
+```text
+drizzle/*.sql
+```
+
+These files define and update the database schema. They must be retained when distributing the source code.
+
+The standalone application uses an independent database. Users can register fictional test accounts to demonstrate its functionality without accessing the original hosted application's records.
+
+Automated tests create their own temporary test accounts and records in an isolated test database.
+
+### 4.5 Automated Testing
+
+The automated test suite is located in:
+
+```text
+tests/smoke.test.mjs
+```
+
+The tests start the application service in a temporary directory and register two test accounts.
+
+The test suite covers:
+
+- Unauthorised access and permission enforcement.
+- Updating and deleting user-generated records.
+- Sending and retrieving private messages.
+- Saving forum content.
+- Attachment management.
+- Reopening the database within the application process.
+- HTTP byte-range requests for all eight educational videos.
+
+Temporary test data is removed after testing. The automated tests do not modify the user's existing database.
+
+### 4.6 Hosted Reference Implementation
+
+The `hosted-reference/` directory retains the original private website's application code, cloud-side routes, database definitions, and migration snapshots for reference and comparison.
+
+Both versions share the public media resources and SQL migration files.
+
+This directory is not included in the standalone application's build process and does not require separate deployment. No cloud platform credentials or private infrastructure configurations are included.
+
+### 4.7 Third-Party Licences and Assets
+
+Third-party dependency and font licence information is retained in:
+
+```text
+licenses/
+public/*-LICENSE.txt
+build/client.js.LEGAL.txt
+```
+
+Public distribution rights for background music, narrative content, videos, and images must be reviewed separately before wider publication.
+
+## 5. Deploying a Multi-User Website from GitHub
+
+GitHub can be used to store and manage the project source code. However, GitHub Pages only supports static website hosting, whereas DAYBREAK also requires a Node.js server and persistent data storage.
+
+The following instructions describe a single-instance deployment suitable for classroom demonstrations.
+
+The GitHub repository may remain private while users access the application through its public deployment URL.
+
+### 5.1 Recommended Method: Render Blueprint
+
+1. Extract the project and execute `npm test` locally.
+
+2. Use GitHub Desktop to publish the project as a **private repository**.
+
+   The repository root should directly contain the following files and directories:
+
+   ```text
+   render.yaml
+   package.json
+   app/
+   public/
+   ```
+
+   Do not upload only the ZIP archive, and do not commit real user records.
+
+3. Open the [Render Dashboard](https://dashboard.render.com/) and select **New → Blueprint**.
+
+4. Connect the GitHub repository, select the appropriate branch, and load the `render.yaml` configuration from the project root.
+
+5. When selecting a service region, prioritise the geographical location of the intended users.
+
+   The provided configuration includes:
+
+   - A paid Web Service with 0.5 CPU and 512 MB RAM.
+   - A 1 GB persistent disk.
+
+   These resources incur hosting charges. Review the estimated cost, disk configuration, service name, and other settings before creating the deployment.
+
+   Do not create an additional duplicate Web Service.
+
+6. The application uses Node.js 24. During the build process, Render installs dependencies, performs type checking, builds the application, and runs the automated tests.
+
+7. After deployment, open the HTTPS address generated by Render.
+
+   The following health-check endpoint should return `ok`:
+
+   ```text
+   /healthz
+   ```
+
+8. Website visitors must register a DAYBREAK account but do not need a GitHub account.
+
+   Keeping the source repository private does not prevent external access to the deployed website. The independently deployed website does not inherit accounts from the original application.
+
+9. Automatic deployment following ordinary code pushes is disabled in the provided configuration.
+
+   To update the deployed application, manually deploy the latest commit through the service dashboard.
+
+   When modifying the Blueprint configuration itself, review the platform's synchronisation notices and any associated changes in hosting costs.
+
+10. Before publicly sharing the application, complete the stability, data persistence, and safety checks described in Section 5.2.
+
+**Related documentation:**
+
+- [Render Blueprint Setup](https://render.com/docs/infrastructure-as-code)
+- [Render Blueprint Specification](https://render.com/docs/blueprint-spec)
+
+### 5.2 Alternative Deployment Method and Production Checks
+
+1. Create a GitHub repository and upload the extracted project files.
+
+   Ensure that `package.json` and `Dockerfile` are located in the repository root.
+
+   Do not commit runtime data, environment variable files, or private credentials. Using a Git client to commit the complete project directory and reviewing `.gitignore` is recommended.
+
+2. Create a Web Service on a hosting platform that supports Node.js and persistent storage, and connect the GitHub repository.
+
+   For example, when deploying on Render, select the Node.js runtime and configure the following environment variables:
+
+   | Environment variable | Value | Purpose |
+   |---|---|---|
+   | `NODE_VERSION` | `24` | Specifies the Node.js runtime version |
+   | `HOST` | `0.0.0.0` | Allows external network access |
+   | `DATA_DIR` | `/var/data` | Specifies the persistent data directory |
+   | `PORT` | Platform-provided value | Specifies the HTTP listening port |
+
+   Build command:
+
+   ```sh
+   npm ci --include=dev && npm run build
+   ```
+
+   Start command:
+
+   ```sh
+   node server.mjs
+   ```
+
+   Health-check path:
+
+   ```text
+   /healthz
+   ```
+
+3. **Before the first deployment**, attach a writable persistent disk to the same service instance at:
+
+   ```text
+   /var/data
+   ```
+
+   Render persistent disks require a paid service.
+
+   Without persistent storage, redeploying or replacing the service instance may result in the loss of user accounts, saved progress, attachments, and memorial tributes.
+
+   When using Docker, the default data directory is:
+
+   ```text
+   /data
+   ```
+
+   Ensure that the mounted data volume is writable by the container's `node` user.
+
+4. Register two temporary test accounts using the deployed HTTPS address and repeat the multi-user demonstration described in Section 2.
+
+   Restart the service, sign in again, and verify that saved records remain available.
+
+   Only one application instance should be maintained for the current deployment architecture.
+
+   When creating a backup, stop the service and copy the entire `DATA_DIR`, including the SQLite database files and the `attachments` directory.
+
+   Do not store private data inside the `public/` directory.
+
+5. Before making the website available to unfamiliar users, complete the following operational and safety checks:
+
+   - Review third-party asset distribution rights.
+   - Provide appropriate privacy notices.
+   - Establish content moderation and reporting procedures.
+   - Verify backup and recovery procedures.
+   - Configure upload quotas.
+   - Implement appropriate abuse-prevention measures.
+
+   The current version is intended for classroom demonstrations and small-scale testing.
+
+   Login requests are subject to rate limiting. Requests forwarded through a shared proxy may use the same rate limit. Rehearsal is recommended before multiple users attempt to access the application simultaneously from a university computer laboratory.
+
+   Horizontal scaling would require migration to a shared database and object storage.
+
+**Related documentation:**
+
+- [About GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- [Render Web Services](https://render.com/docs/web-services)
+- [Render Persistent Disks](https://render.com/docs/disks)
+
+### 5.3 Project Deployment URL
+
+The DAYBREAK project is deployed at:
+
+https://daybreak-hq.onrender.com
+
+The public deployment provides access to the application through a standard web browser. Local demonstration remains recommended for assessment purposes to avoid reliance on external network conditions.
+
+## 6. CRUD Functionality for Classroom Demonstration
+
+DAYBREAK implements multiple complete Create, Read, Update, and Delete (CRUD) workflows suitable for classroom assessment.
+
+| Data entity | Create | Read | Update | Delete |
+|---|---|---|---|---|
+| Error Review Book | Manually add questions or automatically save incorrect answers after submission | Search questions and view answer explanations | Edit personal annotations and update error counts | Manually remove questions or remove them automatically after a correct retry |
+| Memorial Tributes | `leaveTribute` | `tributes`, including pagination and filtering personal entries | `editTribute` | `removeTribute` |
+| Forum Posts | `publish`, `reply` | `forum`, `topic` | `edit` | Delete personal posts or replies |
+| Investigation Notes | Create personal investigation notes | View notes within case records | Edit existing notes | Delete personally created notes |
+
+Memorial tributes and forum posts are validated by the server according to the author's identity.
+
+Investigation notes are saved as part of the user's personal profile. Revision numbers are used to prevent outdated browser windows from overwriting newer saved progress.
+
+During a classroom demonstration, a second account can retrieve the same memorial tribute or forum post to demonstrate shared data access and author-specific modification permissions.
+
+## 7. Known Limitations
+
+The current version is designed primarily for educational demonstrations and small-scale multi-user testing.
+
+Known limitations and considerations include:
+
+- Cross-device assessment recovery is not supported.
+- The application currently uses a single-server deployment architecture.
+- Persistent data requires a properly configured writable storage directory.
+- Frequent simultaneous requests may be affected by rate limiting.
+- Audio and video playback performance may vary depending on browser compatibility, device performance, and network conditions.
+- Wider public distribution requires further review of third-party asset permissions, privacy protection, content moderation, backup recovery, and abuse-prevention mechanisms.
+
+## 8. Educational Use and Disclaimer
+
+DAYBREAK is an interactive drug prevention education platform developed as an academic project for COMP3421 — Web Application Design and Development.
+
+The application combines immersive fictional investigations, drug prevention learning, interactive assessments, personal progress management, and multi-user communication.
+
+All investigation scenarios and simulated identities are intended for educational purposes. The application is not an official law enforcement system and must not be used to process real criminal investigations, confidential documents, or personal information.
+
+Please use fictional identities and dummy data when testing or demonstrating the system.
